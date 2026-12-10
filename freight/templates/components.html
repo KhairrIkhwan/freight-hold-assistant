@@ -1,0 +1,53 @@
+{% macro references(citations) %}
+{% if citations %}
+<div class="references">
+{% for kind, title in [('procedure','Current procedures'),('case','Historical cases')] %}
+{% set group = citations|selectattr('kind','equalto',kind)|list %}
+{% if group %}<section class="ref-group"><h3>{{ title }}</h3>
+{% for c in group %}<div class="reference">
+<a href="{{ url_for('knowledge', kind=c.kind, code=c.code) }}#page={{ c.page }}" target="_blank" rel="noopener">{{ c.code }}{% if c.version %} v{{ c.version }}{% endif %} · §{{ c.section }} · page {{ c.page }} ↗</a>
+<p>{{ c.text }}</p></div>{% endfor %}</section>{% endif %}
+{% endfor %}
+</div>
+{% endif %}
+{% endmacro %}
+
+{% macro evidence(f) %}
+<div class="card section">
+  <div class="section-head"><div><h2>{{ f.job }} <small>{{ 'Import' if f.direction == 'I' else 'Export' }}</small></h2><p class="muted">B/L {{ f.bl }} · Legacy status {{ f.status }} · job list row {{ f.job_line }}</p></div></div>
+  <h3>{{ 'Most likely historical cause' if f.historical else 'Most likely cause' }}</h3>
+  {% if f.cause %}<p>{{ f.cause }}. Responsible or paying party under the procedure: {{ f.party }}.</p>
+  {% elif f.conflict %}<p>Conflicting evidence. Possible causes: {{ f.alternatives|join(', ') }}. Verify before replying.</p>
+  {% else %}<p>There is not enough evidence to identify the cause.</p>{% endif %}
+</div>
+<section class="card section">
+  <h2>Timeline</h2>
+  {% if f.timeline %}<ol class="timeline">{% for e in f.timeline %}
+    <li><time>{{ e.day or 'Undated' }}</time><div><strong>{{ e.label }}</strong><br>
+    {% if e.file %}<a href="{{ url_for('shipment_email', job_id=f.job, file=e.file) }}" target="_blank" rel="noopener">{{ e.source }} ↗</a>{% else %}<span class="muted">{{ e.source }}</span>{% endif %}</div></li>
+  {% endfor %}</ol>{% else %}<p class="empty">No linked movement or dated evidence was available.</p>{% endif %}
+</section>
+<section class="card section">
+  <h2>Documents and mismatches</h2>
+  {% for diff in f.diffs %}
+    <p><strong>{{ diff.field }}</strong> · {{ 'OCR comparison. Confirm visually.' if diff.ocr else 'Different values in the linked documents.' }}
+    {% for d in diff.sources %}<a href="{{ url_for('shipment_document', job_id=f.job, file=d.file, page=d.page) }}" target="_blank" rel="noopener">{{ d.kind }} page {{ d.page }}</a>{% if not loop.last %} · {% endif %}{% endfor %}</p>
+  {% else %}<p class="muted">No difference detected in comparable fields. Check coverage in the linked documents.</p>{% endfor %}
+  {% if f.documents %}<details><summary>{{ f.documents|length }} linked document pages</summary><ul>
+  {% for d in f.documents %}<li><a href="{{ url_for('shipment_document', job_id=f.job, file=d.file, page=d.page) }}" target="_blank" rel="noopener">{{ d.kind }} · {{ d.file }} page {{ d.page }}{% if d.scan %} · OCR{% endif %} ↗</a></li>{% endfor %}</ul></details>{% endif %}
+</section>
+<section class="card section">
+  <h2>Demurrage and detention</h2>
+  <p class="muted">Posted shipment charges: MYR {{ f.charges.posted }}. Computed amounts use the carrier tariff and the linked movement dates.</p>
+  {% for d in f.charges['items'] %}
+    {% if d.error %}<p><strong>{{ d.box }}</strong> · {{ d.error }}</p>
+    {% else %}<div class="charge"><h3>{{ d.box }} · {{ d.kind }}</h3>
+    <p>{{ d.start }} to {{ d.end }} · {{ d.free }} free days · <strong>{{ d.days }} chargeable days · MYR {{ d.amount }}</strong>{% if d.estimated %} · Open movement estimate{% endif %}</p>
+    {% if d.split %}<div class="table-wrap"><table><thead><tr><th>Dates</th><th>Cause</th><th>Party</th><th>Days</th><th>MYR</th></tr></thead><tbody>
+    {% for item in d.split %}<tr><td>{{ item.dates|join(', ') }}</td><td>{{ item.cause }}</td><td>{{ item.party }}</td><td>{{ item.days }}</td><td>{{ item.amount }}</td></tr>{% endfor %}
+    </tbody></table></div>{% endif %}</div>{% endif %}
+  {% else %}<p class="muted">No linked container charges could be computed.</p>{% endfor %}
+  {% if f.charges.posted_lines %}<details><summary>Posted invoice lines</summary>
+    <ul>{% for line in f.charges.posted_lines %}<li>{{ line.invoice }} · {{ line.code }} · MYR {{ line.amount }}</li>{% endfor %}</ul></details>{% endif %}
+</section>
+{% endmacro %}

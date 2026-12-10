@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block content %}
+<header class="page-heading"><h1>Review queue</h1><p>Review customer replies and follow tickets that need a decision.</p></header>
+<div class="metrics">
+  <div class="card statistic"><span>Pending approval</span><strong id="pending-count">{{ pending }}</strong></div>
+  <div class="card statistic"><span>Manual review</span><strong>{{ manual }}</strong></div>
+  <div class="card statistic"><span>Overdue drafts</span><strong>{{ overdue }}</strong></div>
+</div>
+<section class="card section">
+  <div class="section-head"><h2>Tickets</h2><a class="button secondary" href="{{ url_for('home') }}">Refresh</a></div>
+  {% if tickets %}
+  <div class="table-wrap">
+  <table><thead><tr><th>Ticket</th><th>Request</th><th>Shipment</th><th>Reviewer</th><th>Received</th><th>Status</th></tr></thead>
+  <tbody>{% for t in tickets %}<tr>
+    <td><a class="ticket-link" href="{{ url_for('ticket', ticket_id=t.id) }}">#{{ t.id }}</a></td>
+    <td>{{ 'Charges' if t.intent == 'charges' else 'Shipment status' if t.intent == 'hold' else 'Restricted message' }}</td>
+    <td>{{ t.job or 'Unverified' }}</td><td>{{ t.assigned or 'Unassigned' }}</td>
+    <td>{{ time_label(t.created) }}</td><td><span class="badge {{ t.status|lower|replace(' ', '-') }}">{{ t.status }}</span></td>
+  </tr>{% endfor %}</tbody></table></div>
+  {% else %}<p class="empty">Incoming Telegram messages will appear here.</p>{% endif %}
+</section>
+{% endblock %}

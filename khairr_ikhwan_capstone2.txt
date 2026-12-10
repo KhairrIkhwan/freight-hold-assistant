@@ -1,0 +1,2 @@
+Name: Khairr Ikhwan
+Capstone 2 repository: https://github.com/KhairrIkhwan/freight-hold-assistant

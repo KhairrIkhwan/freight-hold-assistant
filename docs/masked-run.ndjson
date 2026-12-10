@@ -1,0 +1,4 @@
+{"version": "freight-grounded-v1", "index": "1698e947adb2", "operation": "draft", "outcome": "drafted", "citations": 3, "input_units": 1, "output_units": 29}
+{"version": "freight-grounded-v1", "index": "1698e947adb2", "operation": "draft", "outcome": "drafted", "citations": 1, "input_units": 1, "output_units": 28}
+{"version": "freight-grounded-v1", "index": "1698e947adb2", "operation": "staff_assistant", "outcome": "matched", "citations": 3, "input_units": 2, "output_units": 47}
+{"version": "freight-grounded-v1", "index": "1698e947adb2", "operation": "intake", "outcome": "restricted", "citations": 0, "input_units": 0, "output_units": 0}

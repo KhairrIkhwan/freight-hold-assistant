@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ title }} · Selat Bestari</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
+  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</head>
+<body>
+{% if g.user %}
+<div class="shell">
+  <aside class="rail">
+    <a class="brand" href="{{ url_for('home') }}"><span class="mark">SB</span><span>Selat Bestari<small>Freight operations</small></span></a>
+    <nav aria-label="Workspace">
+      {% if g.user.role != 'admin' %}
+      <a class="{{ 'active' if request.endpoint in ['home','ticket'] }}" href="{{ url_for('home') }}"><span class="nav-icon">▤</span>Review queue <b id="pending-badge" {% if pending is not defined or not pending %}hidden{% endif %}>{{ pending }}</b></a>
+      <a class="{{ 'active' if request.endpoint == 'shipment' }}" href="{{ url_for('shipment') }}"><span class="nav-icon">◇</span>Shipment evidence</a>
+      {% endif %}
+      <a class="{{ 'active' if request.endpoint == 'assistant' }}" href="{{ url_for('assistant') }}"><span class="nav-icon">✦</span>Staff assistant</a>
+      {% if g.user.role == 'admin' %}<a class="{{ 'active' if request.endpoint == 'admin' }}" href="{{ url_for('admin') }}"><span class="nav-icon">⚙</span>Administration</a>{% endif %}
+    </nav>
+    <div class="profile"><span class="avatar">{{ g.user.username[:1]|upper }}</span><div>{{ g.user.username }}<small>{{ roles[g.user.role] }}</small></div>
+      <form action="{{ url_for('logout') }}" method="post"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="signout" title="Sign out" aria-label="Sign out">↪</button></form>
+    </div>
+  </aside>
+  <main class="workspace">
+    <header class="top"><span>Port Klang operations</span><span>{{ scenario.strftime('%d %b %Y') }} · Scenario date</span></header>
+    <div class="content">
+{% else %}
+<main class="login-shell">
+{% endif %}
+{% for tone, message in get_flashed_messages(with_categories=true) %}<div class="alert {{ tone }}" role="status">{{ message }}</div>{% endfor %}
+{% block content %}{% endblock %}
+{% if g.user %}</div></main></div>{% else %}</main>{% endif %}
+</body>
+</html>

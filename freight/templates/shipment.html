@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% from "components.html" import evidence %}
+{% block content %}
+<header class="page-heading"><h1>Shipment evidence</h1><p>Find the timeline, linked documents and carrier charges for a shipment.</p></header>
+<form method="post" class="card search">
+<input type="hidden" name="csrf" value="{{ csrf }}">
+<label>Job, B/L or container number<input name="query" required maxlength="1000" placeholder="Enter a shipment reference"></label>
+<button class="primary">Find shipment</button>
+</form>
+{% if findings %}{{ evidence(findings) }}{% endif %}
+{% endblock %}
